@@ -1,0 +1,79 @@
+1. 在/etc/init.d目录下新建文件，命名为tomcat
+2. 对tomcat文件进行编辑，执行
+
+ # cd /etc/init.d/
+
+ # vi tomcat
+
+将下面代码粘上去
+
+注意：下面代码java_home和catalina_home是指jdk和tomcat安装的根路径
+
+#!/bin/bash  
+
+# description: Tomcat7 Start Stop Restart  
+
+# processname: tomcat7  
+
+# chkconfig: 234 20 80  
+
+JAVA_HOME=/usr/Java/jdk1.7.0_67
+
+export JAVA_HOME  
+
+PATH=$JAVA_HOME/bin:$PATH  
+
+export PATH  
+
+CATALINA_HOME=/usr/local/tomcat
+
+case $1 in  
+
+start)  
+
+sh $CATALINA_HOME/bin/startup.sh  
+
+;;   
+
+stop)     
+
+sh $CATALINA_HOME/bin/shutdown.sh  
+
+;;   
+
+restart)  
+
+sh $CATALINA_HOME/bin/shutdown.sh  
+
+sh $CATALINA_HOME/bin/startup.sh  
+
+;;   
+
+esac      
+
+exit 0
+
+3. 按ESC退出，并#：wq
+4. 设置tomcat的文件属性，把tomcat 修改为可运行的文件，命令参考如下
+
+#chmod a+x tomcat
+
+5. 设置服务运行级别
+
+#chkconfig --add tomcat
+
+6. 服务就添加成功了
+
+然后用 chkconfig --list 查看，在服务列表里就会出现自定义的服务了
+
+# chkconfig --list
+
+7. 测试
+
+service tomcat start
+
+service tomcat stop
+
+service tomcat restart
+
+service tomcat status
