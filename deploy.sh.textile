@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+#编译部署项目
+
+
+#需要部署如下参数
+#  项目路径，在Execute Shell 中配置项目路径，pwd 就可以获取到项目路径
+#  export PROJECT_APP_PATH=这个Jenkins任务在服务器的路径
+
+#输入Tomcat的全路径
+#   export TOMCAT_APP_PATH=tomcat 在服务器上的路径
+
+killTomcat()
+{
+    pid=`ps -ef|grep tomcat|grep java|awk '{print $2}'`
+	echo "tomcat Id list:$pid"
+	if ["$pid" = ""]
+	then
+	  echo "no tomcat pid alive"
+	else
+	  kill -9 $pid
+	fi
+}
+
+cd $PROJECT_PATH/order
+mvn clean install
+
+#停止 Tomcat
+killTomcat
+
+#删除原有的工程
+rm -rf $TOMCAT_APP_PATH/webapps/ROOT
+rm -rf $TOMCAT_APP_PATH/webapps/ROOT.war
+rm -rf $TOMCAT_APP_PATH/webapps/order.war
+
+#复制新的工程
+cp $PROJECT_APP_PATH/order/target/order.war $TOMCAT_APP_PATH/webapps/
+
+cd $TOMCAT_APP_PATH/webapps/
+mv order.war ROOT.war
+
+#启动Tomcat
+cd $TOMCAT_APP_PATH/
+sh bin/start.sh
+
+
+
