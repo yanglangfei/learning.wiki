@@ -10,22 +10,18 @@
 注意：下面代码java_home和catalina_home是指jdk和tomcat安装的根路径
 
 #!/bin/bash
-# This is the init script for starting up the
-#  Jakarta Tomcat server
-#
-# chkconfig: 345 91 10
-# description: Starts and stops the Tomcat daemon.
-#
+#This is the init script for starting up the
+#Jakarta Tomcat server
+#chkconfig: 345 91 10
+#description: Starts and stops the Tomcat daemon.
+#Source function library.
+./etc/rc.d/init.d/functions
  
-# Source function library.
-. /etc/rc.d/init.d/functions
- 
-# Get config.
-. /etc/sysconfig/network
- 
-# Check that networking is up.
+#Get config.
+./etc/sysconfig/network
+#Check that networking is up.
 [ "${NETWORKING}" = "no" ] && exit 0
- 
+
 export JAVA_HOME=/home/jdk1.7.0_21
 tomcat_home=/home/apache-tomcat-6.0.39
 startup=$tomcat_home/bin/startup.sh
