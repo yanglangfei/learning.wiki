@@ -83,6 +83,10 @@ esac
 
 #chkconfig --add tomcat
 
+若是还需tomcat随linux系统启动而自动启动，则只需设置如下
+
+chkconfig tomcat on
+
 6. 服务就添加成功了
 
 然后用 chkconfig --list 查看，在服务列表里就会出现自定义的服务了
