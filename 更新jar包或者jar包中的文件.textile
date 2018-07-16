@@ -1,0 +1,18 @@
+
+jar文件：/home/resin.jar
+需更新包中com/caucho/server/port/Port.class类文件
+
+方法1：
+jar uf resin.jar com/caucho/server/port/Port.class
+要求是必须知道jar包的结构要非常熟悉,可以使用:jar tf resin.jar来查看。
+
+方法2：
+解压jar xvf resin.jar->覆盖相应类文件->再打包(jar cvf resin.jar com)
+
+
+直接修改
+首先cd到你的jar包所在的目录，然后输入vim xxx.jar，则会显示jar包内的文件列表
+可以输入/config来搜索你想要查看的文件，定位到对应的config.properties文件时，按回车键进入配置内查询配置文件内容，修改文件内容
+一般修改之前需要做个备份，使用cp xxx.jar xxx.jar.bak进行备份，防止修改错误可以回退
+修改完成之后，按esc键，再输入:wq后回车进行保存修改内容
+退出到jar文件目录的时候，则修改jar文件的步骤已经完成，这个时候，我们一般需要重启你的应用，使你刚刚修改的配置文件生效，如果配置文件是自动加载则不需要重启
