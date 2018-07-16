@@ -9,49 +9,74 @@
 
 注意：下面代码java_home和catalina_home是指jdk和tomcat安装的根路径
 
-#!/bin/bash  
-
-# description: Tomcat7 Start Stop Restart  
-
-# processname: tomcat7  
-
-# chkconfig: 234 20 80  
-
-JAVA_HOME=/usr/Java/jdk1.7.0_67
-
-export JAVA_HOME  
-
-PATH=$JAVA_HOME/bin:$PATH  
-
-export PATH  
-
-CATALINA_HOME=/usr/local/tomcat
-
-case $1 in  
-
-start)  
-
-sh $CATALINA_HOME/bin/startup.sh  
-
-;;   
-
-stop)     
-
-sh $CATALINA_HOME/bin/shutdown.sh  
-
-;;   
-
-restart)  
-
-sh $CATALINA_HOME/bin/shutdown.sh  
-
-sh $CATALINA_HOME/bin/startup.sh  
-
-;;   
-
-esac      
-
-exit 0
+#!/bin/bash
+# This is the init script for starting up the
+#  Jakarta Tomcat server
+#
+# chkconfig: 345 91 10
+# description: Starts and stops the Tomcat daemon.
+#
+ 
+# Source function library.
+. /etc/rc.d/init.d/functions
+ 
+# Get config.
+. /etc/sysconfig/network
+ 
+# Check that networking is up.
+[ "${NETWORKING}" = "no" ] && exit 0
+ 
+export JAVA_HOME=/home/jdk1.7.0_21
+tomcat_home=/home/apache-tomcat-6.0.39
+startup=$tomcat_home/bin/startup.sh
+shutdown=$tomcat_home/bin/shutdown.sh
+ 
+start(){
+   echo -n "Starting Tomcat service:"
+   cd $tomcat_home
+   $startup
+   echo "tomcat is succeessfully started up"
+}
+ 
+stop(){
+   echo -n "Shutting down tomcat: "
+   cd $tomcat_home
+   $shutdown
+   echo "tomcat is succeessfully shut down."
+}
+ 
+status(){
+    numproc=`ps -ef | grep catalina | grep -v "grep catalina" | wc -l`
+    if [ $numproc -gt 0 ]; then
+       echo "Tomcat is running..."
+    else
+       echo "Tomcat is stopped..."
+    fi
+}
+ 
+restart(){
+   stop
+   start
+}
+ 
+# See how we were called.
+case "$1" in
+start)
+   start
+   ;;
+stop)
+   stop
+   ;;
+status)
+   status
+   ;;
+restart)
+   restart
+   ;;
+*)
+   echo $"Usage: $0 {start|stop|status|restart}"
+   exit 1
+esac
 
 3. 按ESC退出，并#：wq
 4. 设置tomcat的文件属性，把tomcat 修改为可运行的文件，命令参考如下
@@ -77,3 +102,56 @@ service tomcat stop
 service tomcat restart
 
 service tomcat status
+
+
+
+
+方法二、
+
+1、复制catalina.sh作为系统服务脚本
+cp /usr/java/tomcat/bin/catalina.sh /etc/init.d/tomcat    #重命名的tomcat为以后的服务名
+
+2.修改脚本
+vim /etc/init.d/tomcat
+在脚本较前面的位置加下面两行注释
+#chkconfig:2345 10 90
+#description:Tomcat service
+第一行是服务的配置：第一个数字是服务的运行级，2345表明这个服务的运行级是2、3、4和5级（Linux的运行级为0到6）；第二个数字是启动优先级，数值从0到99；第三个数是停止优先级，数值也是从0到99。
+第二行是对服务的描述
+如果该注释有误，在添加服务时会出现“tomcat不支持chkconfig”的错误提示
+
+3.在脚本中设置环境变量
+在#OS specific support   下一行插入
+CATALINA_HOME=/usr/java/tomcat
+JAVA_HOME=/usr/java/jdk1.7.0
+在profile文件中设置的变量不起作用，要在这里再设置一遍
+
+4.添加脚本的可执行权限
+chmod 755 /etc/init.d/tomcat
+
+5.添加为系统服务
+chkconfig --add tomcat
+
+6.查看系统服务列表
+chkconfig --list
+
+7.启动tomcat
+service tomcat start
+停止
+service tomcat stop
+
+8.设置为开机自动启动
+vim /etc/rc.local
+添加startup.sh的路径
+/usr/java/tomcat/bin/startup.sh
+
+
+完成了，由此似乎可以延伸，将脚本添加为系统服务的过程：
+1.将脚本复制到/etc/init.d目录下
+2.添加个755权限，
+3.用chkconfig --add 服务名 进行添加
+4.用chkconfig --list进行查看
+5.用service 服务名 start|stop|restart 执行该服务
+
+/etc/init.d目录下为系统服务脚本
+/etc/rc.local里面的内容为开机执行的脚本
